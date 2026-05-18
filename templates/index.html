@@ -569,35 +569,104 @@
       }
 
       // LIVE CAMERA
+      let video = document.createElement("video");
+      let canvas = document.createElement("canvas");
+      let ctx = canvas.getContext("2d");
 
-      let cameraInterval = null;
+      let intervalId = null;
 
-      function startCamera() {
-        showLoader("Starting AI Camera", "Initializing live detection...");
-
-        fetch("/start_camera").then(() => {
-          hideLoader();
-
-          cameraInterval = setInterval(() => {
-            fetch("/frame")
-              .then((res) => res.json())
-              .then((data) => {
-                if (data.frame) {
-                  document.getElementById("videoFeed").src =
-                    "data:image/jpeg;base64," + data.frame;
-                }
-              });
-          }, 100);
+      async function startCamera() {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
         });
+
+        video.srcObject = stream;
+        video.play();
+
+        if (intervalId) clearInterval(intervalId);
+
+        intervalId = setInterval(async () => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+
+          ctx.drawImage(video, 0, 0);
+
+          const imageData = canvas.toDataURL("image/jpeg");
+
+          const res = await fetch("/process_frame", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: imageData }),
+          });
+
+          const data = await res.json();
+
+          document.getElementById("videoFeed").src =
+            "data:image/jpeg;base64," + data.frame;
+        }, 300);
       }
 
-      function stopCamera() {
-        fetch("/stop_camera").then(() => {
-          clearInterval(cameraInterval);
+      let intervalId = null;
 
-          document.getElementById("videoFeed").src = "";
+      async function startCamera() {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
         });
+
+        video.srcObject = stream;
+        video.play();
+
+        if (intervalId) clearInterval(intervalId);
+
+        intervalId = setInterval(async () => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+
+          ctx.drawImage(video, 0, 0);
+
+          const imageData = canvas.toDataURL("image/jpeg");
+
+          const res = await fetch("/process_frame", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: imageData }),
+          });
+
+          const data = await res.json();
+
+          document.getElementById("videoFeed").src =
+            "data:image/jpeg;base64," + data.frame;
+        }, 300);
       }
+
+      //   let cameraInterval = null;
+
+      //   function startCamera() {
+      //     showLoader("Starting AI Camera", "Initializing live detection...");
+
+      //     fetch("/start_camera").then(() => {
+      //       hideLoader();
+
+      //       cameraInterval = setInterval(() => {
+      //         fetch("/frame")
+      //           .then((res) => res.json())
+      //           .then((data) => {
+      //             if (data.frame) {
+      //               document.getElementById("videoFeed").src =
+      //                 "data:image/jpeg;base64," + data.frame;
+      //             }
+      //           });
+      //       }, 100);
+      //     });
+      //   }
+
+      //   function stopCamera() {
+      //     fetch("/stop_camera").then(() => {
+      //       clearInterval(cameraInterval);
+
+      //       document.getElementById("videoFeed").src = "";
+      //     });
+      //   }
       function showLoader(title, text) {
         document.getElementById("globalLoader").style.display = "flex";
         document.getElementById("loaderTitle").innerText = title;

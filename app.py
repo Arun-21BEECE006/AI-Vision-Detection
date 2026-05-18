@@ -2,6 +2,10 @@ from flask import Flask, render_template, request, jsonify
 import os
 import time
 import subprocess
+import base64
+import cv2
+import numpy as np
+from ultralytics import YOLO
 
 from camera import (
     get_frame,
@@ -129,28 +133,26 @@ def detect_video():
 # LIVE CAMERA
 # ---------------------------------------------------
 
-@app.route('/frame')
-def frame():
 
-    frame_data = get_frame()
+@app.route("/process_frame", methods=["POST"])
+def process_frame():
+    data = request.json["image"]
 
-    return jsonify({
-        "frame": frame_data
-    })
+    # remove base64 prefix
+    img_data = data.split(",")[1]
 
-@app.route('/start_camera')
-def start_camera_route():
+    img_bytes = base64.b64decode(img_data)
 
-    start_camera()
+    np_arr = np.frombuffer(img_bytes, np.uint8)
+    frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
 
-    return "Camera Started"
+    results = model(frame, verbose=False)
+    annotated = results[0].plot()
 
-@app.route('/stop_camera')
-def stop_camera_route():
+    _, buffer = cv2.imencode(".jpg", annotated)
+    encoded = base64.b64encode(buffer).decode("utf-8")
 
-    stop_camera()
-
-    return "Camera Stopped"
+    return jsonify({"frame": encoded})
 
 # ---------------------------------------------------
 # RUN

@@ -28,7 +28,8 @@ def process_video(input_path, output_path):
     # BETTER CODEC
     # ---------------------------------------------------
 
-    fourcc = cv2.VideoWriter_fourcc(*'avc1')
+    # fourcc = cv2.VideoWriter_fourcc(*'avc1')
+    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
 
     out = cv2.VideoWriter(
         output_path,
