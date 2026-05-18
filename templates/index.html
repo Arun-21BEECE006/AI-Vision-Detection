@@ -605,39 +605,73 @@
             "data:image/jpeg;base64," + data.frame;
         }, 300);
       }
+      //   let video = document.createElement("video");
+      //   let canvas = document.createElement("canvas");
+      //   let ctx = canvas.getContext("2d");
 
-      let intervalId = null;
+      //   let intervalId = null;
 
-      async function startCamera() {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-        });
+      //   async function startCamera() {
+      //     const stream = await navigator.mediaDevices.getUserMedia({
+      //       video: true,
+      //     });
 
-        video.srcObject = stream;
-        video.play();
+      //     video.srcObject = stream;
+      //     video.play();
 
-        if (intervalId) clearInterval(intervalId);
+      //     if (intervalId) clearInterval(intervalId);
 
-        intervalId = setInterval(async () => {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+      //     intervalId = setInterval(async () => {
+      //       canvas.width = video.videoWidth;
+      //       canvas.height = video.videoHeight;
 
-          ctx.drawImage(video, 0, 0);
+      //       ctx.drawImage(video, 0, 0);
 
-          const imageData = canvas.toDataURL("image/jpeg");
+      //       const imageData = canvas.toDataURL("image/jpeg");
 
-          const res = await fetch("/process_frame", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ image: imageData }),
-          });
+      //       const res = await fetch("/process_frame", {
+      //         method: "POST",
+      //         headers: { "Content-Type": "application/json" },
+      //         body: JSON.stringify({ image: imageData }),
+      //       });
 
-          const data = await res.json();
+      //       const data = await res.json();
 
-          document.getElementById("videoFeed").src =
-            "data:image/jpeg;base64," + data.frame;
-        }, 300);
-      }
+      //       document.getElementById("videoFeed").src =
+      //         "data:image/jpeg;base64," + data.frame;
+      //     }, 300);
+      //   }
+
+      //   async function startCamera() {
+      //     const stream = await navigator.mediaDevices.getUserMedia({
+      //       video: true,
+      //     });
+
+      //     video.srcObject = stream;
+      //     video.play();
+
+      //     if (intervalId) clearInterval(intervalId);
+
+      //     intervalId = setInterval(async () => {
+      //       canvas.width = video.videoWidth;
+      //       canvas.height = video.videoHeight;
+
+      //       ctx.drawImage(video, 0, 0);
+
+      //       const imageData = canvas.toDataURL("image/jpeg");
+
+      //       const res = await fetch("/process_frame", {
+      //         method: "POST",
+      //         headers: { "Content-Type": "application/json" },
+      //         body: JSON.stringify({ image: imageData }),
+      //       });
+
+      //       const data = await res.json();
+
+      //       document.getElementById("videoFeed").src =
+      //         "data:image/jpeg;base64," + data.frame;
+      //     }, 300);
+      //   }
 
       //   let cameraInterval = null;
 
@@ -660,13 +694,13 @@
       //     });
       //   }
 
-      //   function stopCamera() {
-      //     fetch("/stop_camera").then(() => {
-      //       clearInterval(cameraInterval);
+      function stopCamera() {
+        fetch("/stop_camera").then(() => {
+          clearInterval(cameraInterval);
 
-      //       document.getElementById("videoFeed").src = "";
-      //     });
-      //   }
+          document.getElementById("videoFeed").src = "";
+        });
+      }
       function showLoader(title, text) {
         document.getElementById("globalLoader").style.display = "flex";
         document.getElementById("loaderTitle").innerText = title;
