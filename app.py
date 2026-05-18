@@ -28,21 +28,30 @@ def detect():
         file = request.files["image"]
 
         filename = f"{int(time.time())}.jpg"
-        input_path = os.path.join(UPLOAD_FOLDER, filename)
+        path = os.path.join(UPLOAD_FOLDER, filename)
 
-        file.save(input_path)
+        file.save(path)
 
-        image = cv2.imread(input_path)
+        image = cv2.imread(path)
 
-        # ✅ SAFE INFERENCE
-        results = model.predict(image, imgsz=640, conf=0.25, verbose=False)
+        if image is None:
+            return jsonify({"error": "Invalid image"})
 
-        output_img = results[0].plot()
+        # 🔥 FORCE LOW MEMORY MODE
+        results = model.predict(
+            image,
+            imgsz=320,
+            conf=0.25,
+            device="cpu",
+            verbose=False
+        )
 
-        output_name = f"detected_{filename}"
-        output_path = os.path.join(OUTPUT_FOLDER, output_name)
+        result_img = results[0].plot()
 
-        cv2.imwrite(output_path, output_img)
+        output_name = f"det_{filename}"
+        out_path = os.path.join(OUTPUT_FOLDER, output_name)
+
+        cv2.imwrite(out_path, result_img)
 
         return jsonify({
             "input": f"/static/uploads/{filename}",
@@ -51,7 +60,6 @@ def detect():
 
     except Exception as e:
         return jsonify({"error": str(e)})
-
 
 # ---------------- VIDEO DETECTION (FIXED) ----------------
 @app.route("/detect_video", methods=["POST"])
