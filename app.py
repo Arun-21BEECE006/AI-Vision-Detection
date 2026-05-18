@@ -14,7 +14,7 @@ from camera import (
 )
 
 from video_detector import process_video
-
+model = YOLO("yolov8n.pt")
 app = Flask(__name__)
 
 # ---------------------------------------------------
